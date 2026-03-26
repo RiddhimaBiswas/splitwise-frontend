@@ -1,17 +1,12 @@
-﻿import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
+﻿// lib/main.dart
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
-
 import 'package:splitwise_clone/services/expense_service.dart';
 import 'package:splitwise_clone/ui/home_page.dart';
-import 'firebase_options.dart';
 
-void main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-
   runApp(const MyApp());
 }
 
@@ -25,30 +20,19 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Splitwise Lite',
-
         theme: ThemeData(
           useMaterial3: true,
-
-          // Global font
           textTheme: GoogleFonts.interTextTheme(),
-
-          // Background color
           scaffoldBackgroundColor: const Color(0xFFF6F7FB),
-
-          // App color scheme
           colorScheme: ColorScheme.fromSeed(
             seedColor: const Color(0xFF4F46E5),
             brightness: Brightness.light,
           ),
-
-          // AppBar styling
           appBarTheme: const AppBarTheme(
             backgroundColor: Colors.white,
             elevation: 0,
             centerTitle: true,
           ),
-
-          // Card styling
           cardTheme: CardThemeData(
             elevation: 0,
             color: Colors.white,
@@ -56,8 +40,6 @@ class MyApp extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
             ),
           ),
-
-          // Button styling
           elevatedButtonTheme: ElevatedButtonThemeData(
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF4F46E5),
@@ -69,8 +51,6 @@ class MyApp extends StatelessWidget {
               ),
             ),
           ),
-
-          // Input fields styling
           inputDecorationTheme: InputDecorationTheme(
             filled: true,
             fillColor: Colors.white,
@@ -83,8 +63,6 @@ class MyApp extends StatelessWidget {
               borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
             ),
           ),
-
-          // Bottom navigation styling
           bottomNavigationBarTheme: const BottomNavigationBarThemeData(
             selectedItemColor: Color(0xFF4F46E5),
             unselectedItemColor: Color(0xFF9CA3AF),
@@ -93,7 +71,6 @@ class MyApp extends StatelessWidget {
             type: BottomNavigationBarType.fixed,
           ),
         ),
-
         home: const HomePage(),
       ),
     );

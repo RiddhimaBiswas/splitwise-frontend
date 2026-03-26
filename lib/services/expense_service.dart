@@ -1,65 +1,167 @@
+// lib/services/expense_service.dart
+// ChangeNotifier state: users, groups, expenses, messages, payments.
+// All write operations call the backend and then notifyListeners().
+
 import 'package:flutter/foundation.dart';
 import 'package:splitwise_clone/models/models.dart';
+import 'api_service.dart';
 
 class ExpenseService extends ChangeNotifier {
-  final bool useFirestore = false;
-  final String currentUserId = 'A';
+  // ── Logged-in user ───────────────────────────────────────────────────────
+  String currentUserId = "1";
+  String currentUserName = '';
+  String currentUserEmail = '';
 
-  List<UserModel> baseUsers = [
-    UserModel(id: 'A', name: 'Alice'),
-    UserModel(id: 'B', name: 'Bob'),
-    UserModel(id: 'C', name: 'Charlie'),
-    UserModel(id:'D', name:'David'),
-    UserModel(id:'E', name:'Emma'),
-  ];
-  List<UserModel> groupUsers=[];
-
-  List<ExpenseModel> expenses = [];
-  List<MessageModel> messages = [];
-  List<PaymentModel> payments = [];
+  // ── In-memory caches ─────────────────────────────────────────────────────
+  List<UserModel> allUsers = [];
   List<GroupModel> groups = [];
+  List<ExpenseModel> expenses = [];
+  List<PaymentModel> payments = [];
+  List<MessageModel> messages = [];
 
-  String currentGroupId = "g1";
-  List<UserModel> get currentGroupUsers {
-    final group = groups.firstWhere(
-      (g) => g.id == currentGroupId,
-      orElse: () => groups.first,
-    );
+  String currentGroupId = '';
 
-    final allUsers = [...baseUsers, ...groupUsers];
-
-    return allUsers.where((u) => group.members.contains(u.id)).toList();
-  }
-  
-
-  // A-perspective balance: positive means user owes A, negative means A owes user
-  Map<String, double> netBalanceFromA = {};
-
-  // Pairwise owes: map[from][to] = amount
+  // ── Balance maps ──────────────────────────────────────────────────────────
+  Map<String, double> netBalanceFromCurrentUser = {};
   Map<String, Map<String, double>> pairwiseOwes = {};
 
-  ExpenseService() {
-    groups.add(
-      GroupModel(
-        id: "g1",
-        name: "Main Group",
-        members: baseUsers.map((u) => u.id).toList(),
-      ),
-    );
+  // ── Loading / error state ─────────────────────────────────────────────────
+  bool isLoading = false;
+  String? errorMessage;
 
-    _loadInitialData();
+  // ─────────────────────────────────────────────────────────────────────────
+  //  INIT — call from HomePage.initState() to load all data on startup
+  // ─────────────────────────────────────────────────────────────────────────
+
+  Future<void> initData() async {
+    _setLoading(true);
+    try {
+      await Future.wait([_loadUsers(), _loadGroups(), _loadExpenses()]);
+      _recalcNet();
+      notifyListeners();
+    } catch (e) {
+      _setError(e.toString());
+    } finally {
+      _setLoading(false);
+    }
   }
-  //ADD GROUP
-  void addGroup(String name, List<String> members) {
-    final id = "g${groups.length + 1}";
 
-    groups.add(GroupModel(id: id, name: name, members: members));
+  /// Call this after Clerk login succeeds.
+  Future<void> initAfterLogin({
+    required String name,
+    required String email,
+  }) async {
+    _setLoading(true);
+    try {
+      final userJson = await ApiService.createUser(name: name, email: email);
+      currentUserId = userJson['id'].toString();
+      currentUserName = userJson['name'] ?? name;
+      currentUserEmail = userJson['email'] ?? email;
+      await Future.wait([_loadUsers(), _loadGroups(), _loadExpenses()]);
+      _recalcNet();
+      notifyListeners();
+    } catch (e) {
+      _setError(e.toString());
+    } finally {
+      _setLoading(false);
+    }
+  }
 
-    currentGroupId = id;
+  // ─────────────────────────────────────────────────────────────────────────
+  //  LOADERS
+  // ─────────────────────────────────────────────────────────────────────────
 
-    _recalcNet(); 
+  Future<void> _loadUsers() async {
+    final data = await ApiService.getUsers();
+    allUsers = data.map((j) => UserModel.fromJson(j)).toList();
+  }
 
+  Future<void> _loadGroups() async {
+    final data = await ApiService.getGroups();
+    groups = data.map((j) => GroupModel.fromJson(j)).toList();
+    if (groups.isNotEmpty && currentGroupId.isEmpty) {
+      currentGroupId = groups.first.id;
+    }
+  }
+
+  Future<void> _loadExpenses() async {
+    final data = await ApiService.getExpenses();
+    expenses = data.map((j) => ExpenseModel.fromJson(j)).toList();
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  //  USERS
+  // ─────────────────────────────────────────────────────────────────────────
+
+  /// FIX: reliably refreshes list and notifies UI after add.
+  Future<void> addUserToGroup(String name, String email) async {
+    _setLoading(true);
+    try {
+      final userJson = await ApiService.createUser(name: name, email: email);
+      // Reload from backend to get the persisted object with real ID
+      await _loadUsers();
+
+      // Also add the new user to the current group's member list (local)
+      final newUserId = userJson['id'].toString();
+      final group = _currentGroup;
+      if (group != null && !group.members.contains(newUserId)) {
+        group.members.add(newUserId);
+        // Also persist membership to backend
+        final backendGroupId = group.backendId;
+        final backendUserId = int.tryParse(newUserId);
+        if (backendGroupId != null && backendUserId != null) {
+          try {
+            await ApiService.addMemberToGroup(
+              groupId: backendGroupId,
+              userId: backendUserId,
+            );
+          } catch (_) {}
+        }
+      }
+      notifyListeners(); // guaranteed UI update
+    } catch (e) {
+      _setError(e.toString());
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  void removeUser(String id) {
+    if (id == currentUserId) return;
+    allUsers.removeWhere((u) => u.id == id);
+    _currentGroup?.members.remove(id);
+    pairwiseOwes.remove(id);
+    for (final row in pairwiseOwes.values) {
+      row.remove(id);
+    }
+    _recalcNet();
     notifyListeners();
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  //  GROUPS
+  // ─────────────────────────────────────────────────────────────────────────
+
+  /// FIX: now passes memberIds to backend so members are persisted.
+  Future<void> addGroup(String name, List<String> memberIds) async {
+    _setLoading(true);
+    try {
+      final intIds = memberIds
+          .map((id) => int.tryParse(id))
+          .where((id) => id != null)
+          .cast<int>()
+          .toList();
+      final json = await ApiService.createGroup(name: name, memberIds: intIds);
+      final newGroup = GroupModel.fromJson(json);
+      groups.add(newGroup);
+      currentGroupId = newGroup.id;
+      _recalcNet();
+      notifyListeners();
+    } catch (e) {
+      _setError(e.toString());
+    } finally {
+      _setLoading(false);
+    }
   }
 
   void switchGroup(String groupId) {
@@ -68,255 +170,296 @@ class ExpenseService extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _loadInitialData() {
-    expenses = [
-      ExpenseModel( 
-        id: 'x1',
+  // ─────────────────────────────────────────────────────────────────────────
+  //  EXPENSES
+  // ─────────────────────────────────────────────────────────────────────────
+
+  Future<void> addExpenseEqual({
+    required double total,
+    required String payerId,
+    required List<String> participants,
+    required String note,
+  }) async {
+    _setLoading(true);
+    try {
+      final backendGroupId = _currentGroup?.backendId;
+      if (backendGroupId == null) throw Exception("No active group");
+
+      final backendPayerId = int.tryParse(payerId);
+      final json = await ApiService.createExpense(
+        description: note,
+        amount: total,
+        date: _today(),
+        groupId: backendGroupId,
+        payerId: backendPayerId,
+      );
+
+      final count = participants.length;
+      final share = total / count;
+      final splits = {for (final id in participants) id: share};
+
+      final saved = ExpenseModel(
+        id: json['id'].toString(),
+        total: total,
+        payerId: payerId,
+        participants: participants,
+        note: note,
         groupId: currentGroupId,
-        total: 300,
-        payerId: 'A',
-        note: 'Dinner',
-        participants: ['A', 'B', 'C'],
-        createdAt: DateTime.now().subtract(const Duration(days: 1)),
-      ),
-    ];
-    messages = [
-      MessageModel(
-  id: 'm1',
-  senderId: 'A',
-  senderName: 'Alice',
-  message: '💰 Paid ₹300.00 for "Dinner"',
-  timestamp: DateTime.now().subtract(const Duration(days: 1)),
-  groupId: currentGroupId,
-)
-    ];
-    _recalcNet();
-  }
+        createdAt: DateTime.now(),
+        splits: splits,
+      );
 
-  /// Add a new user dynamically
-  void addUserToGroup(String name) {
-    final id = "U${DateTime.now().millisecondsSinceEpoch}";
-
-    final newUser = UserModel(id: id, name: name);
-
-    groupUsers.add(newUser);
-
-    final group = groups.firstWhere((g) => g.id == currentGroupId);
-    group.members.add(id);
-
-    notifyListeners();
-  }
-
-  /// Remove a user
-  void removeUser(String id) {
-  if (id != currentUserId) {
-    groupUsers.removeWhere((u) => u.id == id);
-
-    final group = groups.firstWhere((g) => g.id == currentGroupId);
-    group.members.remove(id);
-
-    pairwiseOwes.remove(id);
-
-    for (final from in pairwiseOwes.values) {
-      from.remove(id);
+      expenses.insert(0, saved);
+      _addChatMessage(
+        payerId,
+        '💰 Paid ₹${total.toStringAsFixed(2)} for "$note"',
+      );
+      _recalcNet();
+      notifyListeners();
+    } catch (e) {
+      _setError(e.toString());
+    } finally {
+      _setLoading(false);
     }
-
-    _recalcNet();
-  }
-}
-  
-
-  void _initializePairwiseForUser(String userId) {
-  final allUsers = [...baseUsers, ...groupUsers];
-
-  pairwiseOwes[userId] = {};
-
-  for (final user in allUsers) {
-    pairwiseOwes[userId]![user.id] = 0;
-    pairwiseOwes[user.id]?[userId] = 0;
-  }
-}
-
-  void _recalcNet() {
-    // Initialize pairwise owes for all users
-    pairwiseOwes = {};
-
-    for (final user in currentGroupUsers) {
-      pairwiseOwes[user.id] = {};
-
-      for (final other in currentGroupUsers) {
-        pairwiseOwes[user.id]![other.id] = 0;
-      }
-    }
-
-    // Calculate from expenses
-    for (final exp in expenses.where((e) => e.groupId == currentGroupId)) {
-      final participants = exp.participants.toSet();
-      
-
-      // Use custom splits if available
-      if (exp.splits != null && exp.splits!.isNotEmpty) {
-        exp.splits!.forEach((user, amount) {
-          if (user == exp.payerId) return;
-
-          pairwiseOwes[user]?[exp.payerId] =
-              (pairwiseOwes[user]?[exp.payerId] ?? 0) + amount;
-        });
-      } else {
-        final count = participants.length;
-        final share = count > 0
-            ? double.parse((exp.total / count).toStringAsFixed(2))
-            : 0;
-
-        for (final member in participants) {
-          if (member == exp.payerId) continue;
-
-          pairwiseOwes[member]?[exp.payerId] =
-              (pairwiseOwes[member]?[exp.payerId] ?? 0) + share;
-        }
-      }
-    }
-
-    // Subtract payments from debts
-    // Subtract payments from debts
-    for (final payment in payments.where((p) => p.groupId == currentGroupId)) {
-      final current = pairwiseOwes[payment.fromUserId]?[payment.toUserId] ?? 0;
-
-      pairwiseOwes[payment.fromUserId]?[payment.toUserId] =
-          (current - payment.amount).clamp(0, double.infinity);
-    }
-
-    // Calculate A's net balance with each user
-    netBalanceFromA = {};
-    for (final user in currentGroupUsers) {
-      if (user.id == currentUserId) continue;
-      netBalanceFromA[user.id] =
-          (pairwiseOwes[user.id]?[currentUserId] ?? 0) -
-              (pairwiseOwes[currentUserId]?[user.id] ?? 0);
-    }
-
-    notifyListeners();
   }
 
-  Map<String, double> get pieData {
-    return netBalanceFromA.map((k, v) => MapEntry(k, v > 0 ? v : 0));
-  }
-
- 
-
-  void deleteExpense(String expenseId) {
-    expenses.removeWhere((e) => e.id == expenseId);
-    _recalcNet();
-  }
- void addExpenseCustom({
+  Future<void> addExpenseCustom({
     required double total,
     required String payerId,
     required Map<String, double> splits,
     required String note,
-  }) {
-    if (!splits.containsKey(payerId)) {
-      splits[payerId] = 0;
-    }
+  }) async {
+    _setLoading(true);
+    try {
+      if (!splits.containsKey(payerId)) splits[payerId] = 0;
+      final splitTotal = splits.values.fold(0.0, (s, a) => s + a);
+      if ((splitTotal - total).abs() > 0.05) {
+        throw Exception("Split amounts must equal total");
+      }
 
-    final splitTotal = splits.values.fold(0.0, (sum, a) => sum + a);
+      final backendGroupId = _currentGroup?.backendId;
+      if (backendGroupId == null) throw Exception("No active group");
 
-    if ((splitTotal - total).abs() > 0.05) {
-      throw Exception("Split amounts must equal total");
-    }
+      final backendPayerId = int.tryParse(payerId);
+      final json = await ApiService.createExpense(
+        description: note,
+        amount: total,
+        date: _today(),
+        groupId: backendGroupId,
+        payerId: backendPayerId,
+      );
 
-    final expenseId = DateTime.now().millisecondsSinceEpoch.toString();
-
-    expenses.insert(
-      0,
-      ExpenseModel(
-        id: expenseId,
-        groupId: currentGroupId,
+      final saved = ExpenseModel(
+        id: json['id'].toString(),
         total: total,
         payerId: payerId,
         participants: splits.keys.toList(),
-        splits: splits,
         note: note,
+        groupId: currentGroupId,
         createdAt: DateTime.now(),
-      ),
-    );
+        splits: splits,
+      );
 
-    // 🔥 RECALCULATE BALANCES
+      expenses.insert(0, saved);
+      _addChatMessage(
+        payerId,
+        '💰 Paid ₹${total.toStringAsFixed(2)} for "$note"',
+      );
+      _recalcNet();
+      notifyListeners();
+    } catch (e) {
+      _setError(e.toString());
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  void deleteExpense(String expenseId) {
+    expenses.removeWhere((e) => e.id == expenseId);
     _recalcNet();
+    notifyListeners();
+  }
 
-    // 🔥 GET PAYER USER
-    final payer = currentGroupUsers.firstWhere(
-      (u) => u.id == payerId,
-      orElse: () => UserModel(id: payerId, name: payerId),
-    );
+  // ─────────────────────────────────────────────────────────────────────────
+  //  PAYMENTS
+  // ─────────────────────────────────────────────────────────────────────────
 
-    // 🔥 ADD CHAT MESSAGE
+  Future<void> recordPayment({
+    required String fromUserId,
+    required String toUserId,
+    required double amount,
+  }) async {
+    if (amount <= 0) throw Exception('Payment amount must be > 0');
+    _setLoading(true);
+    try {
+      final backendGroupId = _currentGroup?.backendId;
+      if (backendGroupId == null) throw Exception("No active group");
+
+      final json = await ApiService.createPayment(
+        groupId: backendGroupId,
+        fromUserId: int.parse(fromUserId),
+        toUserId: int.parse(toUserId),
+        amount: amount,
+      );
+
+      final saved = PaymentModel.fromJson(json);
+      payments.add(saved);
+
+      final toUser = allUsers.firstWhere(
+        (u) => u.id == toUserId,
+        orElse: () => UserModel(id: toUserId, name: toUserId),
+      );
+      _addChatMessage(
+        fromUserId,
+        '✅ Paid ₹${amount.toStringAsFixed(2)} to ${toUser.name}',
+      );
+      _recalcNet();
+      notifyListeners();
+    } catch (e) {
+      _setError(e.toString());
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  //  MESSAGES — persisted to backend, with local fallback
+  // ─────────────────────────────────────────────────────────────────────────
+
+  Future<void> addMessage({
+    required String senderId,
+    required String senderName,
+    required String message,
+  }) async {
+    // Try to persist to backend
+    final backendGroupId = _currentGroup?.backendId;
+    if (backendGroupId != null) {
+      try {
+        final backendSenderId = int.tryParse(senderId);
+        if (backendSenderId != null) {
+          await ApiService.sendMessage(
+            groupId: backendGroupId,
+            senderId: backendSenderId,
+            senderName: senderName,
+            content: message,
+          );
+        }
+      } catch (_) {
+        // Fallback: still add locally even if API fails
+      }
+    }
+
     messages.insert(
       0,
       MessageModel(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
-        senderId: payerId,
-        senderName: payer.name,
-        message:
-            '💰 ${payer.name} paid ₹${total.toStringAsFixed(2)} for "$note"',
-        groupId: currentGroupId,
+        senderId: senderId,
+        senderName: senderName,
+        message: message,
         timestamp: DateTime.now(),
+        groupId: currentGroupId,
       ),
     );
-
     notifyListeners();
   }
 
-  void addMessage({
-    required String senderId,
-    required String senderName,
-    required String message,
-  }) {
-    final newMessage = MessageModel(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      senderId: senderId,
-      senderName: senderName,
-      message: message,
-      timestamp: DateTime.now(),
-      groupId: currentGroupId,
+  void _addChatMessage(String senderId, String message) {
+    final sender = allUsers.firstWhere(
+      (u) => u.id == senderId,
+      orElse: () => UserModel(id: senderId, name: senderId),
     );
-
-    messages.insert(0, newMessage);
-    notifyListeners();
+    // Fire and forget (no await) so it doesn't block expense save
+    addMessage(senderId: senderId, senderName: sender.name, message: message);
   }
 
-  void recordPayment({required String fromUserId, required String toUserId, required double amount}) {
-    if (amount <= 0) throw Exception('Payment amount must be > 0');
-    
-    final newPayment = PaymentModel(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      fromUserId: fromUserId,
-      toUserId: toUserId,
-      amount: amount,
-      timestamp: DateTime.now(),
-      note: 'Payment',
-      groupId: currentGroupId,
-    );
-    
-    payments.add(newPayment);
-    _recalcNet();
-    
-    // Auto-add settlement message
-    final fromUser = [...baseUsers, ...groupUsers].firstWhere(
-      (u) => u.id == fromUserId,
-      orElse: () => UserModel(id: fromUserId, name: fromUserId),
-    );
+  // ─────────────────────────────────────────────────────────────────────────
+  //  BALANCE CALCULATION
+  // ─────────────────────────────────────────────────────────────────────────
 
-    final toUser = [...baseUsers, ...groupUsers].firstWhere(
-      (u) => u.id == toUserId,
-      orElse: () => UserModel(id: toUserId, name: toUserId),
-    );
-    addMessage(
-      senderId: fromUserId,
-      senderName: fromUser.name,
-      message: '✅ Paid ₹${amount.toStringAsFixed(2)} to ${toUser.name}',
-    );
+  void _recalcNet() {
+    pairwiseOwes = {};
+    for (final u in currentGroupUsers) {
+      pairwiseOwes[u.id] = {for (final v in currentGroupUsers) v.id: 0.0};
+    }
+
+    for (final exp in expenses.where((e) => e.groupId == currentGroupId)) {
+      final parts = exp.participants.toSet();
+
+      if (exp.splits != null && exp.splits!.isNotEmpty) {
+        exp.splits!.forEach((uid, amt) {
+          if (uid == exp.payerId) return;
+          pairwiseOwes[uid]?[exp.payerId] =
+              (pairwiseOwes[uid]?[exp.payerId] ?? 0) + amt;
+        });
+      } else {
+        final count = parts.length;
+        if (count == 0) continue;
+        final share = double.parse((exp.total / count).toStringAsFixed(2));
+        for (final uid in parts) {
+          if (uid == exp.payerId) continue;
+          pairwiseOwes[uid]?[exp.payerId] =
+              (pairwiseOwes[uid]?[exp.payerId] ?? 0) + share;
+        }
+      }
+    }
+
+    for (final p in payments.where((p) => p.groupId == currentGroupId)) {
+      final cur = pairwiseOwes[p.fromUserId]?[p.toUserId] ?? 0;
+      pairwiseOwes[p.fromUserId]?[p.toUserId] = (cur - p.amount).clamp(
+        0,
+        double.infinity,
+      );
+    }
+
+    netBalanceFromCurrentUser = {};
+    for (final u in currentGroupUsers) {
+      if (u.id == currentUserId) continue;
+      netBalanceFromCurrentUser[u.id] =
+          (pairwiseOwes[u.id]?[currentUserId] ?? 0) -
+          (pairwiseOwes[currentUserId]?[u.id] ?? 0);
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  //  CONVENIENCE GETTERS
+  // ─────────────────────────────────────────────────────────────────────────
+
+  GroupModel? get _currentGroup {
+    try {
+      return groups.firstWhere((g) => g.id == currentGroupId);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  List<UserModel> get currentGroupUsers {
+    final group = _currentGroup;
+    if (group == null) return [];
+    return allUsers.where((u) => group.members.contains(u.id)).toList();
   }
 
   List<ExpenseModel> get allExpenses => List.unmodifiable(expenses);
   List<MessageModel> get allMessages => List.unmodifiable(messages);
+
+  Map<String, double> get pieData =>
+      netBalanceFromCurrentUser.map((k, v) => MapEntry(k, v > 0 ? v : 0));
+
+  // ─────────────────────────────────────────────────────────────────────────
+  //  INTERNAL HELPERS
+  // ─────────────────────────────────────────────────────────────────────────
+
+  void _setLoading(bool v) {
+    isLoading = v;
+    notifyListeners();
+  }
+
+  void _setError(String msg) {
+    errorMessage = msg;
+    notifyListeners();
+  }
+
+  String _today() {
+    final now = DateTime.now();
+    return "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}";
+  }
 }

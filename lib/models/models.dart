@@ -1,28 +1,39 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+// lib/models/models.dart
+// All fromJson constructors map Spring Boot response fields.
 
 export 'group_model.dart';
 
+// ─────────────────────────────────────────────────────────────────────────────
+//  UserModel
+// ─────────────────────────────────────────────────────────────────────────────
 class UserModel {
   final String id;
   final String name;
+  final String email;
   final String avatar;
 
-  UserModel({required this.id, required this.name, String? avatar})
-    : avatar = avatar ?? "https://api.dicebear.com/7.x/personas/png?seed=$name";
+  UserModel({
+    required this.id,
+    required this.name,
+    this.email = '',
+    String? avatar,
+  }) : avatar =
+           avatar ?? "https://api.dicebear.com/7.x/personas/png?seed=$name";
 
-  Map<String, dynamic> toMap() => {'name': name, 'avatar': avatar};
-
-  factory UserModel.fromDoc(DocumentSnapshot doc) {
-    final d = doc.data() as Map<String, dynamic>;
-
+  factory UserModel.fromJson(Map<String, dynamic> j) {
     return UserModel(
-      id: doc.id,
-      name: d['name'] ?? '',
-      avatar: d['avatar'], // safe because constructor handles null
+      id: j['id'].toString(),
+      name: j['name'] ?? '',
+      email: j['email'] ?? '',
     );
   }
+
+  Map<String, dynamic> toMap() => {'name': name, 'email': email};
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+//  ExpenseShare
+// ─────────────────────────────────────────────────────────────────────────────
 class ExpenseShare {
   final String userId;
   final double due;
@@ -38,6 +49,9 @@ class ExpenseShare {
       );
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+//  ExpenseModel
+// ─────────────────────────────────────────────────────────────────────────────
 class ExpenseModel {
   final String id;
   final double total;
@@ -59,19 +73,34 @@ class ExpenseModel {
     this.splits,
   }) : createdAt = createdAt ?? DateTime.now();
 
-  Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'total': total,
-      'payerId': payerId,
-      'note': note,
-      'participants': participants,
-      'createdAt': Timestamp.fromDate(createdAt),
-      'splits': splits,
-    };
+  factory ExpenseModel.fromJson(Map<String, dynamic> j) {
+    return ExpenseModel(
+      id: j['id'].toString(),
+      total: (j['amount'] as num).toDouble(),
+      payerId: j['payer']?['id']?.toString() ?? '',
+      participants: [],
+      note: j['description'] ?? '',
+      groupId: j['group']?['id']?.toString() ?? '',
+      createdAt: j['date'] != null
+          ? DateTime.tryParse(j['date']) ?? DateTime.now()
+          : DateTime.now(),
+    );
   }
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'total': total,
+    'payerId': payerId,
+    'note': note,
+    'participants': participants,
+    'createdAt': createdAt.toIso8601String(),
+    'splits': splits,
+  };
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+//  ExpenseItem
+// ─────────────────────────────────────────────────────────────────────────────
 class ExpenseItem {
   final String category;
   final double amount;
@@ -83,6 +112,9 @@ class ExpenseItem {
   );
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+//  MessageModel
+// ─────────────────────────────────────────────────────────────────────────────
 class MessageModel {
   final String id;
   final String senderId;
@@ -104,23 +136,14 @@ class MessageModel {
     'senderId': senderId,
     'senderName': senderName,
     'message': message,
-    'timestamp': timestamp,
+    'timestamp': timestamp.toIso8601String(),
     'groupId': groupId,
   };
-
-  factory MessageModel.fromMap(String id, Map<String, dynamic> m) =>
-      MessageModel(
-        id: id,
-        senderId: m['senderId'] as String? ?? 'A',
-        senderName: m['senderName'] as String? ?? 'Unknown',
-        message: m['message'] as String? ?? '',
-        timestamp: m['timestamp'] is Timestamp
-            ? (m['timestamp'] as Timestamp).toDate()
-            : DateTime.now(),
-        groupId: m['groupId'] as String? ?? '',
-      );
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+//  PaymentModel
+// ─────────────────────────────────────────────────────────────────────────────
 class PaymentModel {
   final String id;
   final String groupId;
@@ -140,25 +163,24 @@ class PaymentModel {
     required this.note,
   });
 
+  factory PaymentModel.fromJson(Map<String, dynamic> j) {
+    return PaymentModel(
+      id: j['id'].toString(),
+      groupId: j['groupId']?.toString() ?? '',
+      fromUserId: j['fromUserId']?.toString() ?? '',
+      toUserId: j['toUserId']?.toString() ?? '',
+      amount: (j['amount'] as num).toDouble(),
+      timestamp: DateTime.now(),
+      note: 'Payment',
+    );
+  }
+
   Map<String, dynamic> toMap() => {
     'groupId': groupId,
     'fromUserId': fromUserId,
     'toUserId': toUserId,
     'amount': amount,
-    'timestamp': timestamp,
+    'timestamp': timestamp.toIso8601String(),
     'note': note,
   };
-
-  factory PaymentModel.fromMap(String id, Map<String, dynamic> m) =>
-    PaymentModel(
-      id: id,
-      groupId: m['groupId'] as String,
-      fromUserId: m['fromUserId'] as String,
-      toUserId: m['toUserId'] as String,
-      amount: (m['amount'] as num).toDouble(),
-      timestamp: m['timestamp'] is Timestamp
-          ? (m['timestamp'] as Timestamp).toDate()
-          : DateTime.now(),
-      note: m['note'] as String? ?? 'Payment',
-    );
 }
