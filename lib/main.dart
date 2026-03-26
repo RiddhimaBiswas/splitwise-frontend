@@ -1,4 +1,7 @@
 ﻿// lib/main.dart
+// lib/main.dart
+// lib/main.dart
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -16,7 +19,17 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => ExpenseService(),
+      create: (_) {
+        final service = ExpenseService();
+
+        // 🔴 IMPORTANT — call backend once app starts
+        service.initAfterLogin(
+          name: "Demo User",
+          email: "demo@gmail.com",
+        );
+
+        return service;
+      },
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Splitwise Lite',
@@ -58,17 +71,11 @@ class MyApp extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
             ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
-            ),
           ),
           bottomNavigationBarTheme: const BottomNavigationBarThemeData(
             selectedItemColor: Color(0xFF4F46E5),
             unselectedItemColor: Color(0xFF9CA3AF),
             backgroundColor: Colors.white,
-            elevation: 0,
-            type: BottomNavigationBarType.fixed,
           ),
         ),
         home: const HomePage(),

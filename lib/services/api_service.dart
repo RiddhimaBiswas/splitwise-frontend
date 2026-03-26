@@ -1,20 +1,16 @@
-// lib/services/api_service.dart
-// Full ApiService connecting Flutter → Spring Boot (port 8082)
-
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class ApiService {
-  // ── Android emulator → host machine ─────────────────────────────────────
-  // IMPORTANT: Use 10.0.2.2 NOT localhost when running on Android emulator
-  static const String baseUrl = "http://10.0.2.2:8082";
-  // For a real device on the same Wi-Fi, use your PC's local IP:
-  // static const String baseUrl = "http://192.168.x.x:8082";
+  // Android emulator → host machine. For real device: use your PC's LAN IP
+  static const String baseUrl = "http://localhost:8082";
+
+  //static const String baseUrl = "http:// 192.168.4.195:8082";
 
   static Map<String, String> get _headers => {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-  };
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+      };
 
   static void _check(http.Response res, String caller) {
     if (res.statusCode < 200 || res.statusCode >= 300) {
@@ -22,15 +18,16 @@ class ApiService {
     }
   }
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  //  USERS
-  // ═══════════════════════════════════════════════════════════════════════════
+  // ── USERS ──────────────────────────────────────────────────────────────────
 
-  /// POST /users — upsert by email (safe to call on every login — no duplicates)
+  /// POST /users — upsert (safe to call on every login)
   static Future<Map<String, dynamic>> createUser({
     required String name,
     required String email,
   }) async {
+    print("SENDING USER:");
+    print(name);
+    print(email);
     final res = await http
         .post(
           Uri.parse("$baseUrl/users"),
@@ -39,19 +36,22 @@ class ApiService {
         )
         .timeout(const Duration(seconds: 10));
     _check(res, "createUser");
+    print("RESPONSE:");
+    print(res.body);
     return jsonDecode(res.body) as Map<String, dynamic>;
   }
 
-  /// GET /users — returns all users from the database
   static Future<List<Map<String, dynamic>>> getUsers() async {
     final res = await http
-        .get(Uri.parse("$baseUrl/users"), headers: _headers)
+        .get(
+          Uri.parse("$baseUrl/users"),
+          headers: _headers,
+        )
         .timeout(const Duration(seconds: 10));
     _check(res, "getUsers");
     return List<Map<String, dynamic>>.from(jsonDecode(res.body));
   }
 
-  /// GET /users/search?q=query — search by name or email
   static Future<List<Map<String, dynamic>>> searchUsers(String q) async {
     final res = await http
         .get(
@@ -63,11 +63,8 @@ class ApiService {
     return List<Map<String, dynamic>>.from(jsonDecode(res.body));
   }
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  //  GROUPS
-  // ═══════════════════════════════════════════════════════════════════════════
+  // ── GROUPS ─────────────────────────────────────────────────────────────────
 
-  /// POST /groups — creates a group with optional member IDs
   static Future<Map<String, dynamic>> createGroup({
     required String name,
     List<int> memberIds = const [],
@@ -83,7 +80,6 @@ class ApiService {
     return jsonDecode(res.body) as Map<String, dynamic>;
   }
 
-  /// POST /groups/add-member — adds a user to an existing group
   static Future<Map<String, dynamic>> addMemberToGroup({
     required int groupId,
     required int userId,
@@ -95,28 +91,27 @@ class ApiService {
           body: jsonEncode({"groupId": groupId, "userId": userId}),
         )
         .timeout(const Duration(seconds: 10));
-    _check(res, "addMemberToGroup");
+    _check(res, "addMember");
     return jsonDecode(res.body) as Map<String, dynamic>;
   }
 
-  /// GET /groups — returns all groups with their members
   static Future<List<Map<String, dynamic>>> getGroups() async {
     final res = await http
-        .get(Uri.parse("$baseUrl/groups"), headers: _headers)
+        .get(
+          Uri.parse("$baseUrl/groups"),
+          headers: _headers,
+        )
         .timeout(const Duration(seconds: 10));
     _check(res, "getGroups");
     return List<Map<String, dynamic>>.from(jsonDecode(res.body));
   }
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  //  EXPENSES
-  // ═══════════════════════════════════════════════════════════════════════════
+  // ── EXPENSES ───────────────────────────────────────────────────────────────
 
-  /// POST /expenses — saves an expense linked to a group
   static Future<Map<String, dynamic>> createExpense({
     required String description,
     required double amount,
-    required String date, // "yyyy-MM-dd"
+    required String date,
     required int groupId,
     int? payerId,
   }) async {
@@ -138,20 +133,19 @@ class ApiService {
     return jsonDecode(res.body) as Map<String, dynamic>;
   }
 
-  /// GET /expenses — returns all expenses
   static Future<List<Map<String, dynamic>>> getExpenses() async {
     final res = await http
-        .get(Uri.parse("$baseUrl/expenses"), headers: _headers)
+        .get(
+          Uri.parse("$baseUrl/expenses"),
+          headers: _headers,
+        )
         .timeout(const Duration(seconds: 10));
     _check(res, "getExpenses");
     return List<Map<String, dynamic>>.from(jsonDecode(res.body));
   }
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  //  PAYMENTS
-  // ═══════════════════════════════════════════════════════════════════════════
+  // ── PAYMENTS ───────────────────────────────────────────────────────────────
 
-  /// POST /payments — records a settlement payment
   static Future<Map<String, dynamic>> createPayment({
     required int groupId,
     required int fromUserId,
@@ -174,11 +168,8 @@ class ApiService {
     return jsonDecode(res.body) as Map<String, dynamic>;
   }
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  //  MESSAGES
-  // ═══════════════════════════════════════════════════════════════════════════
+  // ── MESSAGES ───────────────────────────────────────────────────────────────
 
-  /// POST /messages — persists a chat message
   static Future<Map<String, dynamic>> sendMessage({
     required int groupId,
     required int senderId,
@@ -201,10 +192,12 @@ class ApiService {
     return jsonDecode(res.body) as Map<String, dynamic>;
   }
 
-  /// GET /messages/{groupId} — fetches messages for a group
   static Future<List<Map<String, dynamic>>> getMessages(int groupId) async {
     final res = await http
-        .get(Uri.parse("$baseUrl/messages/$groupId"), headers: _headers)
+        .get(
+          Uri.parse("$baseUrl/messages/$groupId"),
+          headers: _headers,
+        )
         .timeout(const Duration(seconds: 10));
     _check(res, "getMessages");
     return List<Map<String, dynamic>>.from(jsonDecode(res.body));

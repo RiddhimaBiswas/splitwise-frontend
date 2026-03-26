@@ -211,9 +211,7 @@ class ExpenseService extends ChangeNotifier {
 
       expenses.insert(0, saved);
       _addChatMessage(
-        payerId,
-        '💰 Paid ₹${total.toStringAsFixed(2)} for "$note"',
-      );
+          payerId, '💰 Paid ₹${total.toStringAsFixed(2)} for "$note"');
       _recalcNet();
       notifyListeners();
     } catch (e) {
@@ -262,9 +260,7 @@ class ExpenseService extends ChangeNotifier {
 
       expenses.insert(0, saved);
       _addChatMessage(
-        payerId,
-        '💰 Paid ₹${total.toStringAsFixed(2)} for "$note"',
-      );
+          payerId, '💰 Paid ₹${total.toStringAsFixed(2)} for "$note"');
       _recalcNet();
       notifyListeners();
     } catch (e) {
@@ -310,9 +306,7 @@ class ExpenseService extends ChangeNotifier {
         orElse: () => UserModel(id: toUserId, name: toUserId),
       );
       _addChatMessage(
-        fromUserId,
-        '✅ Paid ₹${amount.toStringAsFixed(2)} to ${toUser.name}',
-      );
+          fromUserId, '✅ Paid ₹${amount.toStringAsFixed(2)} to ${toUser.name}');
       _recalcNet();
       notifyListeners();
     } catch (e) {
@@ -405,10 +399,8 @@ class ExpenseService extends ChangeNotifier {
 
     for (final p in payments.where((p) => p.groupId == currentGroupId)) {
       final cur = pairwiseOwes[p.fromUserId]?[p.toUserId] ?? 0;
-      pairwiseOwes[p.fromUserId]?[p.toUserId] = (cur - p.amount).clamp(
-        0,
-        double.infinity,
-      );
+      pairwiseOwes[p.fromUserId]?[p.toUserId] =
+          (cur - p.amount).clamp(0, double.infinity);
     }
 
     netBalanceFromCurrentUser = {};
@@ -416,7 +408,7 @@ class ExpenseService extends ChangeNotifier {
       if (u.id == currentUserId) continue;
       netBalanceFromCurrentUser[u.id] =
           (pairwiseOwes[u.id]?[currentUserId] ?? 0) -
-          (pairwiseOwes[currentUserId]?[u.id] ?? 0);
+              (pairwiseOwes[currentUserId]?[u.id] ?? 0);
     }
   }
 

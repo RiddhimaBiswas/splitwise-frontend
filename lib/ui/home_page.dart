@@ -114,8 +114,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     final groupName = s.groups.isEmpty
         ? 'Splitwise'
         : (s.groups.where((g) => g.id == s.currentGroupId).isNotEmpty
-              ? s.groups.firstWhere((g) => g.id == s.currentGroupId).name
-              : s.groups.first.name);
+            ? s.groups.firstWhere((g) => g.id == s.currentGroupId).name
+            : s.groups.first.name);
 
     return Stack(
       children: [
@@ -162,12 +162,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              Text(
-                                u.name,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
+                              Text(u.name,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w600)),
                             ],
                           ),
                         );
@@ -332,13 +329,10 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     final totalYouOwe = balanceCards
         .where((e) => e.value < 0)
         .fold<double>(0, (sum, e) => sum + e.value.abs());
-    final groupExpenses = s.expenses
-        .where((e) => e.groupId == s.currentGroupId)
-        .toList();
-    final totalExpenses = groupExpenses.fold<double>(
-      0.0,
-      (sum, e) => sum + e.total,
-    );
+    final groupExpenses =
+        s.expenses.where((e) => e.groupId == s.currentGroupId).toList();
+    final totalExpenses =
+        groupExpenses.fold<double>(0.0, (sum, e) => sum + e.total);
 
     double myExpense = groupExpenses.fold(0.0, (sum, e) {
       double share = 0;
@@ -360,9 +354,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             Text(
               'Your Dashboard',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: AppColors.text,
-              ),
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.text,
+                  ),
             ),
             const SizedBox(height: 16),
             Container(
@@ -376,38 +370,32 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    "My Expense",
-                    style: TextStyle(fontSize: 14, color: AppColors.subtext),
-                  ),
+                  const Text("My Expense",
+                      style: TextStyle(fontSize: 14, color: AppColors.subtext)),
                   const SizedBox(height: 6),
                   Text(
                     "₹${myExpense.toStringAsFixed(2)}",
                     style: const TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.text,
-                    ),
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.text),
                   ),
                   const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       _summaryCol(
-                        "You will receive",
-                        "₹${totalOwedToYou.toStringAsFixed(2)}",
-                        AppColors.success,
-                      ),
+                          "You will receive",
+                          "₹${totalOwedToYou.toStringAsFixed(2)}",
+                          AppColors.success),
                       _summaryCol(
-                        "You owe",
-                        "₹${totalYouOwe.toStringAsFixed(2)}",
-                        AppColors.danger,
-                      ),
+                          "You owe",
+                          "₹${totalYouOwe.toStringAsFixed(2)}",
+                          AppColors.danger),
                       _summaryCol(
-                        "Total Expenses",
-                        "₹${totalExpenses.toStringAsFixed(0)}",
-                        AppColors.primary,
-                      ),
+                          "Total Expenses",
+                          "₹${totalExpenses.toStringAsFixed(0)}",
+                          AppColors.primary),
                     ],
                   ),
                 ],
@@ -423,18 +411,15 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             const SizedBox(height: 24),
             Row(
               children: [
-                const Icon(
-                  Icons.account_balance_wallet_rounded,
-                  color: AppColors.text,
-                  size: 28,
-                ),
+                const Icon(Icons.account_balance_wallet_rounded,
+                    color: AppColors.text, size: 28),
                 const SizedBox(width: 10),
                 Text(
                   'Settlement Status',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.text,
-                  ),
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.text,
+                      ),
                 ),
               ],
             ),
@@ -442,10 +427,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             if (balanceCards.isEmpty)
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  vertical: 32,
-                  horizontal: 24,
-                ),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [Colors.green.shade50, Colors.teal.shade50],
@@ -457,29 +440,19 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                 ),
                 child: Column(
                   children: [
-                    Icon(
-                      Icons.check_circle_rounded,
-                      size: 64,
-                      color: Colors.green.shade600,
-                    ),
+                    Icon(Icons.check_circle_rounded,
+                        size: 64, color: Colors.green.shade600),
                     const SizedBox(height: 16),
-                    Text(
-                      'All Settled Up! 🎉',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.green.shade700,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                      ),
-                    ),
+                    Text('All Settled Up! 🎉',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            color: Colors.green.shade700,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18)),
                     const SizedBox(height: 8),
-                    Text(
-                      'No pending balances',
-                      style: TextStyle(
-                        color: Colors.green.shade600,
-                        fontSize: 13,
-                      ),
-                    ),
+                    Text('No pending balances',
+                        style: TextStyle(
+                            color: Colors.green.shade600, fontSize: 13)),
                   ],
                 ),
               )
@@ -496,50 +469,38 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                     onTap: isOwed
                         ? null
                         : () => _showQuickSettleDialog(
-                            context,
-                            s,
-                            e.key,
-                            e.value.abs(),
-                          ),
+                            context, s, e.key, e.value.abs()),
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: isOwed
-                              ? Colors.green.shade200
-                              : Colors.red.shade200,
-                        ),
+                            color: isOwed
+                                ? Colors.green.shade200
+                                : Colors.red.shade200),
                       ),
                       child: Row(
                         children: [
                           CircleAvatar(
                             radius: 22,
                             backgroundImage: NetworkImage(
-                              "https://api.dicebear.com/7.x/personas/png?seed=${user.name}",
-                            ),
+                                "https://api.dicebear.com/7.x/personas/png?seed=${user.name}"),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  user.name,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                                Text(
-                                  isOwed ? 'owes you' : 'you owe',
-                                  style: const TextStyle(
-                                    color: AppColors.subtext,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
+                                Text(user.name,
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16)),
+                                Text(isOwed ? 'owes you' : 'you owe',
+                                    style: const TextStyle(
+                                        color: AppColors.subtext,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500)),
                               ],
                             ),
                           ),
@@ -549,33 +510,24 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                               Text(
                                 '₹${e.value.abs().toStringAsFixed(2)}',
                                 style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: isOwed
-                                      ? Colors.green.shade700
-                                      : Colors.red.shade700,
-                                ),
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: isOwed
+                                        ? Colors.green.shade700
+                                        : Colors.red.shade700),
                               ),
                               const SizedBox(height: 6),
                               if (!isOwed)
                                 ElevatedButton(
                                   onPressed: () => _showQuickSettleDialog(
-                                    context,
-                                    s,
-                                    e.key,
-                                    e.value.abs(),
-                                  ),
+                                      context, s, e.key, e.value.abs()),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.green.shade600,
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 6,
-                                    ),
+                                        horizontal: 12, vertical: 6),
                                   ),
-                                  child: const Text(
-                                    "Pay",
-                                    style: TextStyle(fontSize: 12),
-                                  ),
+                                  child: const Text("Pay",
+                                      style: TextStyle(fontSize: 12)),
                                 )
                               else
                                 OutlinedButton(
@@ -588,20 +540,16 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                                     );
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
-                                        content: Text("Reminder sent in chat"),
-                                      ),
+                                          content:
+                                              Text("Reminder sent in chat")),
                                     );
                                   },
                                   style: OutlinedButton.styleFrom(
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 6,
-                                    ),
+                                        horizontal: 12, vertical: 6),
                                   ),
-                                  child: const Text(
-                                    "Remind",
-                                    style: TextStyle(fontSize: 12),
-                                  ),
+                                  child: const Text("Remind",
+                                      style: TextStyle(fontSize: 12)),
                                 ),
                             ],
                           ),
@@ -614,18 +562,15 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             const SizedBox(height: 24),
             Row(
               children: [
-                const Icon(
-                  Icons.receipt_rounded,
-                  color: AppColors.text,
-                  size: 28,
-                ),
+                const Icon(Icons.receipt_rounded,
+                    color: AppColors.text, size: 28),
                 const SizedBox(width: 10),
                 Text(
                   'Recent (${s.expenses.where((e) => e.groupId == s.currentGroupId).length})',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
-                  ),
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
                 ),
               ],
             ),
@@ -640,102 +585,86 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                 ),
                 child: Column(
                   children: [
-                    Icon(
-                      Icons.inbox_rounded,
-                      size: 56,
-                      color: Colors.grey.shade400,
-                    ),
+                    Icon(Icons.inbox_rounded,
+                        size: 56, color: Colors.grey.shade400),
                     const SizedBox(height: 12),
-                    Text(
-                      'No expenses yet',
-                      style: TextStyle(color: AppColors.subtext, fontSize: 14),
-                    ),
+                    Text('No expenses yet',
+                        style:
+                            TextStyle(color: AppColors.subtext, fontSize: 14)),
                   ],
                 ),
               )
             else
               ...s.expenses
-                  .where(
-                    (e) =>
-                        e.groupId == s.currentGroupId &&
-                        (e.participants.isEmpty ||
-                            e.participants.contains(currentUser)),
-                  )
+                  .where((e) =>
+                      e.groupId == s.currentGroupId &&
+                      (e.participants.isEmpty ||
+                          e.participants.contains(currentUser)))
                   .take(5)
                   .map((exp) {
-                    final payerUser = s.currentGroupUsers.firstWhere(
-                      (u) => u.id == exp.payerId,
-                      orElse: () =>
-                          UserModel(id: exp.payerId, name: exp.payerId),
-                    );
-                    final participantNames = exp.participants
-                        .map((id) {
-                          final u = s.currentGroupUsers.firstWhere(
-                            (u) => u.id == id,
-                            orElse: () => UserModel(id: id, name: id),
-                          );
-                          return u.name;
-                        })
-                        .join(', ');
+                final payerUser = s.currentGroupUsers.firstWhere(
+                  (u) => u.id == exp.payerId,
+                  orElse: () => UserModel(id: exp.payerId, name: exp.payerId),
+                );
+                final participantNames = exp.participants.map((id) {
+                  final u = s.currentGroupUsers.firstWhere(
+                    (u) => u.id == id,
+                    orElse: () => UserModel(id: id, name: id),
+                  );
+                  return u.name;
+                }).join(', ');
 
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Card(
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          side: const BorderSide(color: Color(0xFFE5E7EB)),
-                        ),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
-                            color: Colors.white,
-                          ),
-                          child: ListTile(
-                            leading: Builder(
-                              builder: (_) {
-                                final visual = _getExpenseVisual(exp.note);
-                                return Container(
-                                  width: 50,
-                                  height: 50,
-                                  decoration: BoxDecoration(
-                                    color: (visual["color"] as Color)
-                                        .withOpacity(0.15),
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
-                                  child: Center(
-                                    child: Icon(
-                                      visual["icon"] as IconData,
-                                      color: visual["color"] as Color,
-                                      size: 26,
-                                    ),
-                                  ),
-                                );
-                              },
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Card(
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: const BorderSide(color: Color(0xFFE5E7EB)),
+                    ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        color: Colors.white,
+                      ),
+                      child: ListTile(
+                        leading: Builder(builder: (_) {
+                          final visual = _getExpenseVisual(exp.note);
+                          return Container(
+                            width: 50,
+                            height: 50,
+                            decoration: BoxDecoration(
+                              color:
+                                  (visual["color"] as Color).withOpacity(0.15),
+                              borderRadius: BorderRadius.circular(14),
                             ),
-                            title: Text(
-                              exp.note,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
+                            child: Center(
+                              child: Icon(
+                                visual["icon"] as IconData,
+                                color: visual["color"] as Color,
+                                size: 26,
                               ),
                             ),
-                            subtitle: Text(
-                              "Paid by ${payerUser.name}${participantNames.isNotEmpty ? ' • $participantNames' : ''}",
-                              style: const TextStyle(fontSize: 12),
-                            ),
-                            trailing: Text(
-                              '₹${exp.total.toStringAsFixed(2)}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.primary,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ),
+                          );
+                        }),
+                        title: Text(exp.note,
+                            style:
+                                const TextStyle(fontWeight: FontWeight.bold)),
+                        subtitle: Text(
+                            "Paid by ${payerUser.name}${participantNames.isNotEmpty ? ' • $participantNames' : ''}",
+                            style: const TextStyle(fontSize: 12)),
+                        trailing: Text(
+                          '₹${exp.total.toStringAsFixed(2)}',
+                          style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primary,
+                              fontSize: 16),
                         ),
                       ),
-                    );
-                  }),
+                    ),
+                  ),
+                );
+              }),
           ],
         ),
       ),
@@ -746,19 +675,12 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(fontSize: 12, color: AppColors.subtext),
-        ),
+        Text(label,
+            style: const TextStyle(fontSize: 12, color: AppColors.subtext)),
         const SizedBox(height: 4),
-        Text(
-          value,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: color,
-            fontSize: 16,
-          ),
-        ),
+        Text(value,
+            style: TextStyle(
+                fontWeight: FontWeight.bold, color: color, fontSize: 16)),
       ],
     );
   }
@@ -775,27 +697,17 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Add Expense',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: AppColors.text,
-              ),
-            ),
+            Text('Add Expense',
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.text,
+                    )),
             const SizedBox(height: 20),
-            _buildTextField(
-              amountCtrl,
-              'Amount (₹)',
-              Icons.currency_rupee_rounded,
-              TextInputType.number,
-            ),
+            _buildTextField(amountCtrl, 'Amount (₹)',
+                Icons.currency_rupee_rounded, TextInputType.number),
             const SizedBox(height: 14),
-            _buildTextField(
-              noteCtrl,
-              'Description',
-              Icons.description_rounded,
-              TextInputType.text,
-            ),
+            _buildTextField(noteCtrl, 'Description', Icons.description_rounded,
+                TextInputType.text),
             const SizedBox(height: 14),
             _buildDropdown(
               'Who paid?',
@@ -803,21 +715,17 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               s.currentGroupUsers.any((u) => u.id == payer)
                   ? payer
                   : (s.currentGroupUsers.isNotEmpty
-                        ? s.currentGroupUsers.first.id
-                        : ''),
+                      ? s.currentGroupUsers.first.id
+                      : ''),
               (v) => setState(() => payer = v ?? currentUser),
             ),
             const SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  equalSplit ? "Equal Split" : "Custom Split",
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 16,
-                  ),
-                ),
+                Text(equalSplit ? "Equal Split" : "Custom Split",
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w600, fontSize: 16)),
                 Switch(
                   value: equalSplit,
                   activeThumbColor: AppColors.primary,
@@ -831,58 +739,51 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             Column(
               children: [
                 for (final u in s.currentGroupUsers.where((u) => u.id != payer))
-                  Builder(
-                    builder: (context) {
-                      if (!splitControllers.containsKey(u.id)) {
-                        splitControllers[u.id] = TextEditingController();
-                      }
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Row(
-                          children: [
-                            Checkbox(
-                              value: selectedUsers.contains(u.id),
-                              onChanged: (v) {
-                                setState(() {
-                                  if (v == true) {
-                                    selectedUsers.add(u.id);
-                                  } else {
-                                    selectedUsers.remove(u.id);
-                                  }
-                                });
-                              },
-                            ),
-                            CircleAvatar(
-                              radius: 16,
-                              backgroundImage: NetworkImage(
-                                "https://api.dicebear.com/7.x/personas/png?seed=${u.name}",
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                u.name,
+                  Builder(builder: (context) {
+                    if (!splitControllers.containsKey(u.id)) {
+                      splitControllers[u.id] = TextEditingController();
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Row(
+                        children: [
+                          Checkbox(
+                            value: selectedUsers.contains(u.id),
+                            onChanged: (v) {
+                              setState(() {
+                                if (v == true) {
+                                  selectedUsers.add(u.id);
+                                } else {
+                                  selectedUsers.remove(u.id);
+                                }
+                              });
+                            },
+                          ),
+                          CircleAvatar(
+                            radius: 16,
+                            backgroundImage: NetworkImage(
+                                "https://api.dicebear.com/7.x/personas/png?seed=${u.name}"),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(u.name,
                                 style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                ),
+                                    fontWeight: FontWeight.w600)),
+                          ),
+                          if (!equalSplit)
+                            SizedBox(
+                              width: 120,
+                              child: TextField(
+                                controller: splitControllers[u.id],
+                                keyboardType: TextInputType.number,
+                                decoration:
+                                    const InputDecoration(hintText: "Amount"),
                               ),
                             ),
-                            if (!equalSplit)
-                              SizedBox(
-                                width: 120,
-                                child: TextField(
-                                  controller: splitControllers[u.id],
-                                  keyboardType: TextInputType.number,
-                                  decoration: const InputDecoration(
-                                    hintText: "Amount",
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
+                        ],
+                      ),
+                    );
+                  }),
               ],
             ),
             const SizedBox(height: 24),
@@ -916,7 +817,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                       for (final id in selectedUsers) {
                         final amt =
                             double.tryParse(splitControllers[id]?.text ?? '') ??
-                            0;
+                                0;
                         if (amt > 0) {
                           splits[id] = amt;
                           enteredTotal += amt;
@@ -954,17 +855,15 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                     }
                   } catch (e) {
                     if (mounted) {
-                      ScaffoldMessenger.of(
-                        context,
-                      ).showSnackBar(SnackBar(content: Text(e.toString())));
+                      ScaffoldMessenger.of(context)
+                          .showSnackBar(SnackBar(content: Text(e.toString())));
                     }
                   }
                 },
                 icon: const Icon(Icons.check_rounded),
-                label: const Text(
-                  'Save Expense',
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
-                ),
+                label: const Text('Save Expense',
+                    style:
+                        TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
@@ -983,9 +882,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   // ─────────────────────────────────────────────────────────────────────────
 
   Widget _messagesTab(ExpenseService s) {
-    final groupMessages = s.messages
-        .where((m) => m.groupId == s.currentGroupId)
-        .toList();
+    final groupMessages =
+        s.messages.where((m) => m.groupId == s.currentGroupId).toList();
 
     return Container(
       color: AppColors.background,
@@ -993,11 +891,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         children: [
           Container(
             margin: const EdgeInsets.only(
-              top: 100,
-              left: 16,
-              right: 16,
-              bottom: 16,
-            ),
+                top: 100, left: 16, right: 16, bottom: 16),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: Colors.white,
@@ -1009,15 +903,13 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               value: s.currentGroupUsers.any((u) => u.id == currentUser)
                   ? currentUser
                   : (s.currentGroupUsers.isNotEmpty
-                        ? s.currentGroupUsers.first.id
-                        : null),
+                      ? s.currentGroupUsers.first.id
+                      : null),
               items: s.currentGroupUsers
-                  .map(
-                    (u) => DropdownMenuItem(
-                      value: u.id,
-                      child: Text('Chat as: ${u.name}'),
-                    ),
-                  )
+                  .map((u) => DropdownMenuItem(
+                        value: u.id,
+                        child: Text('Chat as: ${u.name}'),
+                      ))
                   .toList(),
               onChanged: (v) => setState(() => currentUser = v ?? currentUser),
               underline: const SizedBox(),
@@ -1029,19 +921,12 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          Icons.message_outlined,
-                          size: 56,
-                          color: Colors.grey.shade400,
-                        ),
+                        Icon(Icons.message_outlined,
+                            size: 56, color: Colors.grey.shade400),
                         const SizedBox(height: 12),
-                        Text(
-                          'No messages yet',
-                          style: TextStyle(
-                            color: AppColors.subtext,
-                            fontSize: 15,
-                          ),
-                        ),
+                        Text('No messages yet',
+                            style: TextStyle(
+                                color: AppColors.subtext, fontSize: 15)),
                       ],
                     ),
                   )
@@ -1053,18 +938,15 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                       final isMe = msg.senderId == currentUser;
                       return Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
+                            horizontal: 12, vertical: 8),
                         child: Align(
                           alignment: isMe
                               ? Alignment.centerRight
                               : Alignment.centerLeft,
                           child: Container(
                             constraints: BoxConstraints(
-                              maxWidth:
-                                  MediaQuery.of(context).size.width * 0.75,
-                            ),
+                                maxWidth:
+                                    MediaQuery.of(context).size.width * 0.75),
                             decoration: BoxDecoration(
                               color: isMe
                                   ? AppColors.primary
@@ -1078,30 +960,28 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                                 Text(
                                   msg.senderName,
                                   style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 11,
-                                    color: isMe
-                                        ? Colors.white
-                                        : Colors.grey.shade700,
-                                  ),
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 11,
+                                      color: isMe
+                                          ? Colors.white
+                                          : Colors.grey.shade700),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   msg.message,
                                   style: TextStyle(
-                                    fontSize: 14,
-                                    color: isMe ? Colors.white : Colors.black,
-                                  ),
+                                      fontSize: 14,
+                                      color:
+                                          isMe ? Colors.white : Colors.black),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   '${msg.timestamp.hour}:${msg.timestamp.minute.toString().padLeft(2, '0')}',
                                   style: TextStyle(
-                                    fontSize: 10,
-                                    color: isMe
-                                        ? Colors.grey.shade200
-                                        : Colors.grey.shade600,
-                                  ),
+                                      fontSize: 10,
+                                      color: isMe
+                                          ? Colors.grey.shade200
+                                          : Colors.grey.shade600),
                                 ),
                               ],
                             ),
@@ -1121,12 +1001,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                     decoration: InputDecoration(
                       hintText: 'Type a message...',
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20),
-                      ),
+                          borderRadius: BorderRadius.circular(20)),
                       contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
-                      ),
+                          horizontal: 16, vertical: 10),
                       filled: true,
                       fillColor: Colors.white,
                     ),
@@ -1180,34 +1057,22 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                 border: Border.all(color: Colors.grey.shade300),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.text.withOpacity(0.05),
-                    blurRadius: 8,
-                  ),
+                      color: AppColors.text.withOpacity(0.05), blurRadius: 8)
                 ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Add New User',
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  Text('Add New User',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          )),
                   const SizedBox(height: 12),
-                  _buildTextField(
-                    newUserNameCtrl,
-                    'Name (e.g., David)',
-                    Icons.person_rounded,
-                    TextInputType.text,
-                  ),
+                  _buildTextField(newUserNameCtrl, 'Name (e.g., David)',
+                      Icons.person_rounded, TextInputType.text),
                   const SizedBox(height: 10),
-                  _buildTextField(
-                    newUserEmailCtrl,
-                    'Email',
-                    Icons.email_rounded,
-                    TextInputType.emailAddress,
-                  ),
+                  _buildTextField(newUserEmailCtrl, 'Email',
+                      Icons.email_rounded, TextInputType.emailAddress),
                   const SizedBox(height: 12),
                   SizedBox(
                     width: double.infinity,
@@ -1243,9 +1108,10 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             const SizedBox(height: 24),
             Text(
               'Users (${s.currentGroupUsers.length})',
-              style: Theme.of(
-                context,
-              ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyLarge
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 12),
             ...s.currentGroupUsers.map((user) {
@@ -1253,27 +1119,21 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               return Card(
                 margin: const EdgeInsets.only(bottom: 10),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                    borderRadius: BorderRadius.circular(12)),
                 child: ListTile(
                   leading: CircleAvatar(
                     radius: 20,
                     backgroundImage: NetworkImage(
-                      "https://api.dicebear.com/7.x/personas/png?seed=${user.name}",
-                    ),
+                        "https://api.dicebear.com/7.x/personas/png?seed=${user.name}"),
                   ),
-                  title: Text(
-                    user.name,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
+                  title: Text(user.name,
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
                   subtitle: isMe ? const Text('You') : null,
                   trailing: isMe
                       ? null
                       : IconButton(
-                          icon: const Icon(
-                            Icons.delete_rounded,
-                            color: AppColors.danger,
-                          ),
+                          icon: const Icon(Icons.delete_rounded,
+                              color: AppColors.danger),
                           onPressed: () {
                             s.removeUser(user.id);
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -1305,28 +1165,22 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           DrawerHeader(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                colors: [AppColors.primary, Color(0xFF1D4ED8)],
-              ),
+                  colors: [AppColors.primary, Color(0xFF1D4ED8)]),
             ),
             child: const Align(
               alignment: Alignment.bottomLeft,
-              child: Text(
-                "Groups",
-                style: TextStyle(
-                  fontSize: 24,
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              child: Text("Groups",
+                  style: TextStyle(
+                      fontSize: 24,
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold)),
             ),
           ),
           ...s.groups.map((g) {
             final selected = g.id == s.currentGroupId;
             return ListTile(
-              leading: Icon(
-                Icons.group,
-                color: selected ? AppColors.primary : Colors.grey,
-              ),
+              leading: Icon(Icons.group,
+                  color: selected ? AppColors.primary : Colors.grey),
               title: Text(g.name),
               selected: selected,
               selectedTileColor: AppColors.primary.withOpacity(0.08),
@@ -1359,9 +1213,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                     ElevatedButton(
                       onPressed: () async {
                         if (ctrl.text.isNotEmpty) {
-                          final memberIds = s.allUsers
-                              .map((u) => u.id)
-                              .toList();
+                          final memberIds =
+                              s.allUsers.map((u) => u.id).toList();
                           await s.addGroup(ctrl.text, memberIds);
                         }
                         if (mounted) Navigator.pop(context);
@@ -1392,17 +1245,14 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     ];
 
     final chartExpenses = s.expenses
-        .where(
-          (e) =>
-              e.groupId == s.currentGroupId &&
-              (e.participants.isEmpty || e.participants.contains(currentUser)),
-        )
+        .where((e) =>
+            e.groupId == s.currentGroupId &&
+            (e.participants.isEmpty || e.participants.contains(currentUser)))
         .take(5)
         .toList();
 
-    final chartData = chartExpenses
-        .map((e) => MapEntry(e.note, e.total))
-        .toList();
+    final chartData =
+        chartExpenses.map((e) => MapEntry(e.note, e.total)).toList();
     final total = chartData.fold<double>(0, (sum, e) => sum + e.value);
     if (total == 0) return const SizedBox();
 
@@ -1424,21 +1274,16 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   color: AppColors.primary.withOpacity(0.15),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.pie_chart_rounded,
-                  color: AppColors.primary,
-                  size: 22,
-                ),
+                child: const Icon(Icons.pie_chart_rounded,
+                    color: AppColors.primary, size: 22),
               ),
               const SizedBox(width: 10),
-              Text(
-                'Expense Distribution',
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primary,
-                  fontSize: 15,
-                ),
-              ),
+              Text('Expense Distribution',
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                        fontSize: 15,
+                      )),
             ],
           ),
           const SizedBox(height: 18),
@@ -1502,11 +1347,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: colors[entry.key % colors.length].withOpacity(
-                            0.3,
-                          ),
-                          width: 1.5,
-                        ),
+                            color: colors[entry.key % colors.length]
+                                .withOpacity(0.3),
+                            width: 1.5),
                       ),
                       child: Row(
                         children: [
@@ -1523,24 +1366,19 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                Text(entry.value.key,
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 13,
+                                        color: AppColors.text),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis),
                                 Text(
-                                  entry.value.key,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 13,
-                                    color: AppColors.text,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                Text(
-                                  '₹${entry.value.value.toStringAsFixed(2)} (${pct.toStringAsFixed(1)}%)',
-                                  style: TextStyle(
-                                    color: Colors.grey.shade700,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
+                                    '₹${entry.value.value.toStringAsFixed(2)} (${pct.toStringAsFixed(1)}%)',
+                                    style: TextStyle(
+                                        color: Colors.grey.shade700,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500)),
                               ],
                             ),
                           ),
@@ -1567,9 +1405,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             width: 120,
             height: 120,
             decoration: BoxDecoration(
-              color: Colors.green.shade600,
-              shape: BoxShape.circle,
-            ),
+                color: Colors.green.shade600, shape: BoxShape.circle),
             child: const _AnimatedCheck(),
           ),
         ),
@@ -1581,8 +1417,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     final result = <String, double>{};
     for (final user in s.currentGroupUsers) {
       if (user.id == currentUser) continue;
-      result[user.id] =
-          (s.pairwiseOwes[user.id]?[currentUser] ?? 0) -
+      result[user.id] = (s.pairwiseOwes[user.id]?[currentUser] ?? 0) -
           (s.pairwiseOwes[currentUser]?[user.id] ?? 0);
     }
     return result;
@@ -1590,11 +1425,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
   Widget _buildSpendingPersonality(ExpenseService s) {
     final userExpenses = s.expenses
-        .where(
-          (e) =>
-              e.groupId == s.currentGroupId &&
-              (e.participants.isEmpty || e.participants.contains(currentUser)),
-        )
+        .where((e) =>
+            e.groupId == s.currentGroupId &&
+            (e.participants.isEmpty || e.participants.contains(currentUser)))
         .toList();
     if (userExpenses.isEmpty) return const SizedBox();
 
@@ -1608,8 +1441,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
     for (final exp in userExpenses) {
       final note = exp.note.toLowerCase();
-      final share =
-          exp.splits?[currentUser] ??
+      final share = exp.splits?[currentUser] ??
           (exp.participants.isNotEmpty
               ? exp.total / exp.participants.length
               : exp.total);
@@ -1691,13 +1523,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  "${user.name}: ${t.$1} ${t.$2}",
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
+                Text("${user.name}: ${t.$1} ${t.$2}",
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 16)),
                 const SizedBox(height: 4),
                 Text(t.$3, style: const TextStyle(fontSize: 13)),
               ],
@@ -1724,10 +1552,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.12),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
+              color: Colors.black.withOpacity(0.12),
+              blurRadius: 20,
+              offset: const Offset(0, 10))
         ],
       ),
       child: Column(
@@ -1736,30 +1563,21 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                exp.note,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF0F172A),
-                ),
-              ),
+              Text(exp.note,
+                  style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF0F172A))),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: const Color(0xFFE0E7FF),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(
-                  "₹${exp.total.toStringAsFixed(0)}",
-                  style: const TextStyle(
-                    color: Color(0xFF4338CA),
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                child: Text("₹${exp.total.toStringAsFixed(0)}",
+                    style: const TextStyle(
+                        color: Color(0xFF4338CA), fontWeight: FontWeight.bold)),
               ),
             ],
           ),
@@ -1775,23 +1593,19 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    user.name,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFF334155),
-                    ),
-                  ),
+                  Text(user.name,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xFF334155))),
                   Text(
                     isPayer
                         ? "paid ₹${entry.value.toStringAsFixed(0)}"
                         : "owes ₹${entry.value.toStringAsFixed(0)}",
                     style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: isPayer
-                          ? const Color(0xFF16A34A)
-                          : const Color(0xFFEA580C),
-                    ),
+                        fontWeight: FontWeight.bold,
+                        color: isPayer
+                            ? const Color(0xFF16A34A)
+                            : const Color(0xFFEA580C)),
                   ),
                 ],
               ),
@@ -1844,10 +1658,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         decoration: InputDecoration(
           labelText: label,
           border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 12,
-          ),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           prefixIcon: const Icon(Icons.person_rounded),
         ),
       ),
